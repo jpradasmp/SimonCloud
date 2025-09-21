@@ -1,0 +1,49 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35931.197
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OCPPSimonServer", "OCPPSimonServer\OCPPSimonServer.csproj", "{CC6B2EEF-57D9-4713-B8FD-963583962059}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OCPPSimonCore", "OCPPSimonCore\OCPPSimonCore.csproj", "{5FCE3F5C-8782-0937-392D-E6A8313B552F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OCPPSimonData", "OCPPSimonData\OCPPSimonData.csproj", "{92225488-C345-40F5-8E8C-5CD9E2721456}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OCPPCore_v8", "..\OCPPLib\Lib\OCPP.Lib\OCPPCore_v8\OCPPCore_v8.csproj", "{A3549ABA-2DFC-5BB4-F05A-4A9F14DB20FE}"
+EndProject
+Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{C206F0C6-20B7-412A-9E47-388F59B7822B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CC6B2EEF-57D9-4713-B8FD-963583962059}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CC6B2EEF-57D9-4713-B8FD-963583962059}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CC6B2EEF-57D9-4713-B8FD-963583962059}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CC6B2EEF-57D9-4713-B8FD-963583962059}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5FCE3F5C-8782-0937-392D-E6A8313B552F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5FCE3F5C-8782-0937-392D-E6A8313B552F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5FCE3F5C-8782-0937-392D-E6A8313B552F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5FCE3F5C-8782-0937-392D-E6A8313B552F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{92225488-C345-40F5-8E8C-5CD9E2721456}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{92225488-C345-40F5-8E8C-5CD9E2721456}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{92225488-C345-40F5-8E8C-5CD9E2721456}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{92225488-C345-40F5-8E8C-5CD9E2721456}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3549ABA-2DFC-5BB4-F05A-4A9F14DB20FE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3549ABA-2DFC-5BB4-F05A-4A9F14DB20FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3549ABA-2DFC-5BB4-F05A-4A9F14DB20FE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3549ABA-2DFC-5BB4-F05A-4A9F14DB20FE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C206F0C6-20B7-412A-9E47-388F59B7822B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C206F0C6-20B7-412A-9E47-388F59B7822B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C206F0C6-20B7-412A-9E47-388F59B7822B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C206F0C6-20B7-412A-9E47-388F59B7822B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {9ACF552D-FE1B-4CAB-89FD-941E6E017358}
+	EndGlobalSection
+EndGlobal

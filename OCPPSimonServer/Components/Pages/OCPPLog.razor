@@ -1,0 +1,175 @@
+﻿@page "/ocpp-log"
+@rendermode InteractiveServer
+@using OCPPSimonCore;
+@using OCPPCore;
+@inject IOCPPTransactionService TransactionService
+
+
+<PageTitle>OCPP Log Viewer</PageTitle>
+
+<div class="p-4">    
+    <div class="card shadow-sm mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">OCPP Transaction History</h4>
+        </div>
+    </div>
+
+    <div class="filter-panel  mb-4">
+        <div class="filter-row">
+            <div class="filter-item" style="flex: 1 1 40%;">
+                <label>BoxId:</label>
+                <InputText @bind-Value="boxId" class="p-2 border rounded w-full" />
+            </div>
+            <div class="filter-item" style="flex: 1 1 40%;">
+                <label>Command:</label>
+                <InputSelect @bind-Value="selectedCommand" class="p-2 border rounded w-full">
+                    <option value="">ALL</option>
+                    @foreach (var cmd in availableCommands)
+                    {
+                        <option value="@cmd">@cmd</option>
+                    }
+                </InputSelect>
+            </div>
+        </div>
+        <div class="filter-row" style="margin-top: 1rem;">
+            <div class="filter-item" style="flex: 1 1 20%;">
+                <label>From:</label>
+                <InputDate @bind-Value="startDate" class="p-2 border rounded w-full" />
+            </div>
+            <div class="filter-item" style="flex: 1 1 20%;">
+                <label>To:</label>
+                <InputDate @bind-Value="endDate" class="p-2 border rounded w-full" />
+            </div>
+            <div class="filter-item" style="flex: 1 1 20%;">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Auto-Refresh (secs):</label>
+                    <select @bind="refreshIntervalSeconds" class="p-2 border rounded">
+                        <option value="10">10</option>
+                        <option value="30">30</option>
+                        <option value="60">60</option>
+                    </select>
+                    <button @onclick="ToggleAutoRefresh" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 self-end btn-secondary">
+                        @(autoRefreshEnabled ? "Stop" : "Start")
+                    </button>
+                </div>
+            </div>
+            <div class="filter-item" style="flex: 1 1; display: flex; align-items: flex-end; justify-content: flex-end;">
+                <button @onclick="LoadTransactions" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 btn-primary ">
+                    Find
+                </button>
+            </div>
+        </div>      
+    </div>
+
+    @if (loaded && transactions.Any())
+    {
+        <div class="overflow-x-auto">
+            <table class="min-w-full border-collapse border text-sm table-auto">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="border p-2 whitespace-nowrap w-[8rem]">BoxId</th>
+                        <th class="border p-2 whitespace-nowrap w-[6rem]">State</th>
+                        <th class="border p-2 whitespace-nowrap w-[10rem]">Timestamp</th>
+                        <th class="border p-2 align-top break-words min-w-[20rem]">Request</th>
+                        <th class="border p-2 align-top break-words min-w-[20rem]">Response</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tx in transactions)
+                    {
+                        <tr class="hover:bg-gray-50 align-top">
+                            <td class="border p-2">@tx.BoxId</td>
+                            <td class="border p-2">@tx.Status.ToString()</td>
+                            <td class="border p-2">@tx.RequestTimestamp.ToString("g")</td>
+                            <td class="border p-2 break-words whitespace-pre-wrap">@tx.Request</td>
+                            <td class="border p-2 break-words whitespace-pre-wrap">@tx.Response</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    }
+    else if (loaded)
+    {
+        <p>No transactions were found in the specified range.</p>
+    }
+</div>
+
+@code {
+    private DateTime startDate = DateTime.Today.AddDays(-1);
+    private DateTime endDate = DateTime.Today.AddDays(1);
+    private string boxId = string.Empty;
+    private List<OCPPTransaction> transactions = new();
+    private bool loaded = false;
+    private IOCPPCommand.COMMANDS? selectedCommand = null;
+    private IEnumerable<IOCPPCommand.COMMANDS> availableCommands =>
+        Enum.GetValues(typeof(IOCPPCommand.COMMANDS)).Cast<IOCPPCommand.COMMANDS>();
+
+    private bool autoRefreshEnabled = false;
+    private int refreshIntervalSeconds = 30;
+    private CancellationTokenSource? autoRefreshCts;
+
+    private TimeSpan RefreshInterval => TimeSpan.FromSeconds(refreshIntervalSeconds);
+
+    private async Task LoadTransactions()
+    {
+        transactions = await TransactionService.GetTransactionsAsync(startDate, endDate, boxId, selectedCommand?.ToString());
+        loaded = true;
+        StateHasChanged();
+    }
+
+    private async Task StartAutoRefreshAsync()
+    {
+        autoRefreshCts = new();
+        var token = autoRefreshCts.Token;
+
+        try
+        {
+            while (!token.IsCancellationRequested)
+            {
+                await LoadTransactions();
+                await Task.Delay(RefreshInterval, token);
+            }
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    private Task StopAutoRefreshAsync()
+    {
+        autoRefreshCts?.Cancel();
+        autoRefreshCts?.Dispose();
+        autoRefreshCts = null;
+        return Task.CompletedTask;
+    }
+
+    private async Task ToggleAutoRefresh()
+    {
+        if (!autoRefreshEnabled)
+        {
+            autoRefreshEnabled = true;
+            await StartAutoRefreshAsync();
+        }
+        else
+        {
+            autoRefreshEnabled = false;
+            await StopAutoRefreshAsync();
+        }
+    }
+
+    public async override Task SetParametersAsync(ParameterView parameters)
+    {
+        await base.SetParametersAsync(parameters);
+
+        if (autoRefreshEnabled && autoRefreshCts == null)
+        {
+            await StartAutoRefreshAsync();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await StopAutoRefreshAsync();
+    }
+}
+

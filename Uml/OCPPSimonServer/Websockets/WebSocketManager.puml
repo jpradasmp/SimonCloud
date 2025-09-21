@@ -1,0 +1,12 @@
+@startuml
+class WebSocketManager {
+    - <<readonly>> _chargepoints : ConcurrentDictionary<Guid, ChargepointService>
+    - <<readonly>> _logger : ILogger<WebSocketManager>
+    +  <<event>> OnConnectionsChanged : Action? 
+    + ConnectedClients : IEnumerable<ChargepointService> <<get>>
+    + WebSocketManager(logger:ILogger<WebSocketManager>)
+    + AddClient(client:ChargepointService) : void
+    + RemoveClient(client:ChargepointService) : void
+    - NotifyChange() : void
+}
+@enduml

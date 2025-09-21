@@ -1,0 +1,22 @@
+@startuml
+class MQTTService {
+    - <<readonly>> _mqttClient : IMqttClient
+    - <<readonly>> _logger : ILogger<MQTTService>
+    - <<readonly>> _chargePointsByBoxId : ConcurrentDictionary<string, ChargepointService>
+    - <<readonly>> _clientId : string
+    - <<readonly>> _broker : string
+    - <<readonly>> _options : MqttClientOptions
+    - <<readonly>> _reconnectGate : SemaphoreSlim
+    - <<volatile>> _isConnected : bool
+    + IsConnected : bool <<get>>
+    + MQTTService(logger:ILogger<MQTTService>, clientId:string, broker:string)
+    + TryGetService(boxId:string, service:ChargepointService?) : bool
+    + <<async>> RegisterChargePointAsync(boxId:string, service:ChargepointService) : Task
+    + <<async>> UnregisterChargePointAsync(boxId:string) : Task
+    + <<async>> StartAsync() : Task
+    - <<async>> ConnectAsync() : Task
+    - <<async>> ReconnectLoopAsync() : Task
+    + <<async>> PublishOutAsync(boxId:string, json:string, qos:MqttQualityOfServiceLevel) : Task
+    - <<async>> HandleIncomingAsync(e:MqttApplicationMessageReceivedEventArgs) : Task
+}
+@enduml

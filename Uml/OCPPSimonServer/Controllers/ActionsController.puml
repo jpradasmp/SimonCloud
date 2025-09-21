@@ -1,0 +1,10 @@
+@startuml
+class ActionsController {
+    + Get() : IEnumerable<string>
+    + Get(id:int) : string
+    + Post(value:string) : void
+    + Put(id:int, value:string) : void
+    + Delete(id:int) : void
+}
+ControllerBase <|-- ActionsController
+@enduml

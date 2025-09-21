@@ -1,0 +1,10 @@
+/OCPPSimonCore/bin/
+/OCPPSimonCore/obj/
+/.vs/
+/OCPPSimonData/bin/
+/OCPPSimonData/obj/
+/OCPPSimonServer/bin/
+/OCPPSimonServer/obj/
+bin/Release/
+obj/Docker/
+obj/Release/

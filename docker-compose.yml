@@ -1,0 +1,6 @@
+services:
+  ocppsimonserver:
+    image: ${DOCKER_REGISTRY-}ocppsimonserver
+    build:
+      context: .
+      dockerfile: OCPPSimonServer/Dockerfile

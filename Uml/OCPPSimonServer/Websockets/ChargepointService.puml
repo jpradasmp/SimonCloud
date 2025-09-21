@@ -1,0 +1,33 @@
+@startuml
+class ChargepointService {
+    - <<readonly>> _socket : WebSocket
+    - <<readonly>> _logger : ILogger<ChargepointService>
+    - <<readonly>> _OCPPlogger : OCPPTransactionLogger
+    - <<readonly>> _mqttService : MQTTService
+    + ClientId : Guid <<get>>
+    + RemoteIp : string?
+    + ConnectedFrom : DateTime
+    <<const>> - MAX_INACTIVITY_RETRIES : int = 3
+    - MaxInactivityTime : int = 300
+    - InactivityRetries : int
+    - <<readonly>> _mqttOutChannel : Channel<IOCPPCommand>
+    - _mqttPublishingTask : Task?
+    - <<readonly>> _decodeChannel : Channel<string>
+    - _decodeTask : Task?
+    +  <<event>> OnOCPPCommandReceived : EventHandler<OCPPCommandReceivedEventArgs>? 
+    + ChargepointService(boxId:string, socket:WebSocket, logger:ILogger<ChargepointService>, OCPPLogger:OCPPTransactionLogger, mqttService:MQTTService)
+    + <<async>> InitializeAsync() : Task
+    - HandleInternalRequestReceived(sender:object, BoxId:string, command:IOCPPCommand) : Task
+    - <<async>> HandleInternalResponseReceived(sender:object, BoxId:string, command:IOCPPCommand) : Task
+    - HandleExternalResponseReceived(sender:object, BoxId:string, command:IOCPPCommand) : Task
+    - <<async>> HandleExternalRequestReceived(sender:object, BoxId:string, command:IOCPPCommand) : Task
+    - <<async>> HandleOCPPErrorOnRequestReceived(sender:object, OCPPMsgId:string, Error:IOCPPCommand.OCPP_ERRORS, Description:string) : Task
+    + <<async>> HandleAsync() : Task
+    + <<async>> Send(command:string) : Task
+    - <<async>> PingDeviceAsync(ipAddress:string) : Task<bool>
+    - <<async>> ProcessMqttQueueAsync() : Task
+    - <<async>> ProcessDecodeQueueAsync() : Task
+}
+OCPPChannel <|-- ChargepointService
+IOCPPMessageManager <|-- ChargepointService
+@enduml

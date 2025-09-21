@@ -1,0 +1,12 @@
+@startuml diag1
+class WebSocketMiddleware {
+    - <<readonly>> _next : RequestDelegate
+    - <<readonly>> _webSocketManager : WebSocketManager
+    - <<readonly>> _logger : ILogger<WebSocketMiddleware>
+    - <<readonly>> _chargepointLogger : ILogger<ChargepointService>
+    - <<readonly>> _OCPPlogger : OCPPTransactionLogger
+    - <<readonly>> _MqttService : MQTTService
+    + WebSocketMiddleware(next:RequestDelegate, webSocketManager:WebSocketManager, logger:ILogger<WebSocketMiddleware>, chargepointLogger:ILogger<ChargepointService>, oCPPlogger:OCPPTransactionLogger, MqttService:MQTTService)
+    + <<async>> InvokeAsync(context:HttpContext) : Task
+}
+@enduml

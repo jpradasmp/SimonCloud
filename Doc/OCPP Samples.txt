@@ -1,0 +1,1 @@
+{"OCPPCommand":"TRIGGER_MESSAGE","Request":{"requestedMessage":"BootNotification","connectorId":0},"Response":{"status":"Rejected"},"OCPPCommandId":"ABCDEFG","ProtocolState":"REQUEST"}

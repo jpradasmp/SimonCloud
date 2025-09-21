@@ -1,0 +1,10 @@
+﻿1.- Implementar registre Mongo que contempli errors en la decodificació del request i errors generals.
+2.- Implementar registre Mongo que contempli el TO de comandes.
+3.- Validar el cross de les comandes entre MQTT i Websocket. Pensar en una emulació a través de la classe ChargePoint fent ús d'un únic canal (Per validar websocket sense MQTT)
+4.- Distingir els dos processos de comandes que poden ser simulatanis. Comanda Interna i comanda externa.OCCPChannel necessita dues propietats de seguiment, una per internes i una per externes.
+5.- Pensar en comandes que es poden tractar directament entre el punt i el servidor, sense necessitat de publicar per MQTT.
+
+DOCKER
+
+6.- Instancia d'aplicació 
+7.- Mètrica de instància per a visor global de punts connectats (Publiquen i estan subscrites)

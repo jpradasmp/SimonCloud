@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- https://go.microsoft.com/fwlink/?LinkID=208121. -->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>C:\Workspace\gitrepos\OCPPSimonServerCloud\OCPPSimonServer\bin\Release\net8.0\publish\</_PublishTargetUrl>
+    <History>True|2025-06-21T12:47:43.1666798Z||;True|2025-06-19T16:18:22.3832652+02:00||;True|2025-06-19T16:18:18.7460421+02:00||;True|2025-06-19T16:15:24.6900659+02:00||;True|2025-06-19T16:09:29.6748600+02:00||;True|2025-06-19T15:55:53.6567229+02:00||;True|2025-06-19T15:55:42.9383996+02:00||;True|2025-06-18T17:14:52.7011512+02:00||;True|2025-06-18T15:51:50.3206827+02:00||;True|2025-06-18T15:37:59.5552725+02:00||;False|2025-06-18T15:37:08.8963385+02:00||;False|2025-06-18T15:36:48.8122546+02:00||;True|2025-06-18T15:29:53.4835758+02:00||;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+  <ItemGroup>
+    <File Include=".dockerignore">
+      <publishTime>06/19/2025 20:04:43</publishTime>
+    </File>
+    <File Include="Dockerfile">
+      <publishTime>06/19/2025 20:04:43</publishTime>
+    </File>
+    <File Include="Dockerfile.original">
+      <publishTime>06/19/2025 20:04:43</publishTime>
+    </File>
+  </ItemGroup>
+</Project>

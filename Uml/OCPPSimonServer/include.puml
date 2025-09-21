@@ -1,0 +1,8 @@
+@startuml
+!include .\\Program.puml
+!include .\\Controllers\ActionsController.puml
+!include .\\Mqtt\MQTTService.puml
+!include .\\Websockets\ChargepointService.puml
+!include .\\Websockets\WebSocketManager.puml
+!include .\\Websockets\WebSocketMiddleware.puml
+@enduml

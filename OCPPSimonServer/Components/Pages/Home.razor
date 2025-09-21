@@ -1,0 +1,179 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using OCPPSimonServer.Websockets
+@inject WebSocketManager WebSocketManager
+
+<div class="container mt-4">
+    <div class="card shadow-sm mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">Connected Charging Points</h4>
+            <span class="badge bg-success fs-5">@connectedBoxIds.Count</span>
+        </div>
+    </div>
+
+    @if (connectedBoxIds.Count == 0)
+    {
+        <div class="alert alert-info">
+            There are no charging points connected at this time.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th @onclick="() => SortBy(nameof(ChargepointService.ClientId))" style="cursor:pointer">
+                                Client ID @SortIndicator(nameof(ChargepointService.ClientId))
+                            </th>
+                            <th @onclick="() => SortBy(nameof(ChargepointService.BoxId))" style="cursor:pointer">
+                                Box ID @SortIndicator(nameof(ChargepointService.BoxId))
+                            </th>
+                            <th @onclick="() => SortBy(nameof(ChargepointService.ConnectedFrom))" style="cursor:pointer">
+                                Connected From @SortIndicator(nameof(ChargepointService.ConnectedFrom))
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cp in pagedClients)
+                        {
+                            <tr>
+                                <td>@cp.ClientId</td>
+                                <td>@cp.BoxId</td>
+                                <td>@cp.ConnectedFrom.ToString("g")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            <div class="card-footer d-flex justify-content-center">
+                <nav>
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                            <button class="page-link" @onclick="PrevPage">Prev</button>
+                        </li>
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            <li class="page-item @(i == currentPage ? "active" : "")">
+                                <button class="page-link" @onclick="() => GoToPage(i)">@i</button>
+                            </li>
+                        }
+                        <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                            <button class="page-link" @onclick="NextPage">Next</button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ChargepointService> connectedBoxIds = new();
+    private List<ChargepointService> pagedClients = new();
+
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+
+    private string sortColumn = nameof(ChargepointService.ConnectedFrom);
+    private bool sortAscending = false;
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+        WebSocketManager.OnConnectionsChanged += Refresh;
+    }
+
+    private void LoadData()
+    {
+        connectedBoxIds = WebSocketManager.ConnectedClients.ToList();
+
+        // Ordenar según columna seleccionada
+        connectedBoxIds = sortColumn switch
+        {
+            nameof(ChargepointService.ClientId) => sortAscending
+                ? connectedBoxIds.OrderBy(x => x.ClientId).ToList()
+                : connectedBoxIds.OrderByDescending(x => x.ClientId).ToList(),
+
+            nameof(ChargepointService.BoxId) => sortAscending
+                ? connectedBoxIds.OrderBy(x => x.BoxId).ToList()
+                : connectedBoxIds.OrderByDescending(x => x.BoxId).ToList(),
+
+            nameof(ChargepointService.ConnectedFrom) => sortAscending
+                ? connectedBoxIds.OrderBy(x => x.ConnectedFrom).ToList()
+                : connectedBoxIds.OrderByDescending(x => x.ConnectedFrom).ToList(),
+
+            _ => connectedBoxIds
+        };
+
+        totalPages = Math.Max(1, (int)Math.Ceiling((double)connectedBoxIds.Count / pageSize));
+        currentPage = Math.Clamp(currentPage, 1, totalPages);
+
+        pagedClients = connectedBoxIds
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+    }
+
+    private void Refresh()
+    {
+        InvokeAsync(() =>
+        {
+            LoadData();
+            StateHasChanged();
+        });
+    }
+
+    private void PrevPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            LoadData();
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            LoadData();
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        currentPage = page;
+        LoadData();
+    }
+
+    private void SortBy(string column)
+    {
+        if (sortColumn == column)
+            sortAscending = !sortAscending; // Alternar orden
+        else
+        {
+            sortColumn = column;
+            sortAscending = true;
+        }
+
+        LoadData();
+    }
+
+    private MarkupString SortIndicator(string column)
+    {
+        if (sortColumn != column) return new("");
+        var icon = sortAscending ? "▲" : "▼";
+        return new($" <span>{icon}</span>");
+    }
+
+    public void Dispose()
+    {
+        WebSocketManager.OnConnectionsChanged -= Refresh;
+    }
+}
